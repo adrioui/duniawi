@@ -14,6 +14,7 @@
             [
               (pkgs.callPackage ../../pkgs/amp-cli.nix { })
               (pkgs.callPackage ../../pkgs/opencode2.nix { })
+              (pkgs.callPackage ../../pkgs/pi-coding-agent.nix { })
               inputs.bend.packages.${pkgs.stdenv.hostPlatform.system}.default
 
               age
