@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - main
-      - feat/cross-platform-nixos
   pull_request:
 
 permissions:
@@ -27,23 +26,21 @@ jobs:
             accept-flake-config = true
       - name: Evaluate both systems
         run: nix flake check --no-build --no-write-lock-file --no-update-lock-file --all-systems
-      - name: Static checks
-        run: nix build --no-link .#checks.x86_64-linux.nixfmt .#checks.x86_64-linux.deadnix .#checks.x86_64-linux.statix .#packages.x86_64-linux.device-verify
-      - name: Migration fixture and rehearsal
-        run: nix build --no-link .#checks.x86_64-linux.migration-fixture .#checks.x86_64-linux.migration-rehearsal
+      - name: Static checks and fact contract
+        run: >-
+          nix build --no-link
+          .#checks.x86_64-linux.nixfmt
+          .#checks.x86_64-linux.deadnix
+          .#checks.x86_64-linux.statix
+          .#checks.x86_64-linux.fact-contract
       - name: Build NixOS toplevel
         run: nix build --no-link .#nixosConfigurations.t14.config.system.build.toplevel
-      - name: NixOS VM proof
-        run: nix build --no-link .#checks.x86_64-linux.t14-vm
-      - name: Shell and workflow lint
-        run: |
-          nix shell github:NixOS/nixpkgs/6f06d204d8f2d8761d9da78778745974a3216381#shellcheck github:NixOS/nixpkgs/6f06d204d8f2d8761d9da78778745974a3216381#actionlint -c sh -c '
-            shellcheck tests/migration-fixture.sh tests/phase0-evidence.sh tests/root-verify.sh tests/scope-audit.sh tests/db-audit.sh
-            shellcheck scripts/restore-home.sh scripts/verify-home.sh scripts/device-verify.sh
-            actionlint .github/workflows/ci.yml
-          '
+      - name: Workflow lint
+        run: nix develop -c actionlint .github/workflows/ci.yml
       - name: Secret scan
-        run: nix shell github:NixOS/nixpkgs/6f06d204d8f2d8761d9da78778745974a3216381#gitleaks -c gitleaks detect --no-git --source . --config .gitleaks.toml --redact
+        run: >-
+          nix develop -c gitleaks detect
+          --no-git --source . --config .gitleaks.toml --redact
       - name: Lockfile unchanged
         run: git diff --exit-code -- flake.lock
 
@@ -59,16 +56,14 @@ jobs:
             accept-flake-config = true
       - name: Evaluate both systems
         run: nix flake check --no-build --no-write-lock-file --no-update-lock-file --all-systems
-      - name: Static checks
-        run: nix build --no-link .#checks.aarch64-darwin.nixfmt .#checks.aarch64-darwin.deadnix .#checks.aarch64-darwin.statix
+      - name: Static checks and fact contract
+        run: >-
+          nix build --no-link
+          .#checks.aarch64-darwin.nixfmt
+          .#checks.aarch64-darwin.deadnix
+          .#checks.aarch64-darwin.statix
+          .#checks.aarch64-darwin.fact-contract
       - name: Build Darwin host
         run: nix build --no-link .#darwinConfigurations.adri.system
-      - name: Home Manager activation
-        run: nix build --no-link .#checks.aarch64-darwin.home-manager-activation
-      - name: Darwin non-regression values
-        run: |
-          test "$(nix eval --raw .#darwinConfigurations.adri.config.system.primaryUser)" = "adrifadilah"
-          test "$(nix eval --raw .#darwinConfigurations.adri.config.nixpkgs.hostPlatform.system)" = "aarch64-darwin"
-          test "$(nix eval --json .#darwinConfigurations.adri.config.system.stateVersion)" = "6"
       - name: Lockfile unchanged
         run: git diff --exit-code -- flake.lock

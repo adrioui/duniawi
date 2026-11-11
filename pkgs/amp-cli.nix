@@ -14,7 +14,7 @@
 
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "amp-cli";
-  version = "0.0.1793462430-g2650be";
+  version = "0.0.1794009661-g88d32b";
 
   src = fetchurl {
     url = "https://static.ampcode.com/cli/${finalAttrs.version}/${
@@ -22,9 +22,9 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     }";
     hash =
       if stdenvNoCC.hostPlatform.isDarwin then
-        "sha256-oqACkG+PJeBI4DVldP9AbrvZEWFzMnxkqR1MYhr5DJE="
+        "sha256-PBzURoyh0oAs71Hw8+6bT1WVtmp/ga4UNbYxo4X6Rxk="
       else
-        "sha256-vi8KehFrc1Xoexbgdk1wjs4VKpPeVb+m2oyIQU1F2YY=";
+        "sha256-1yJ3DrsbDDiglVbwMQ9T8xheLm0X3OWlBFtkMu6mn48=";
   };
 
   nativeBuildInputs = [
