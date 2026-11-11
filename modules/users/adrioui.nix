@@ -8,11 +8,7 @@
       den.batteries.host-aspects
     ];
 
-    homeManager =
-      { host, ... }:
-      {
-        home.stateVersion = if host.system == "aarch64-darwin" then "23.11" else "26.05";
-      };
+    homeManager.home.stateVersion = "26.05";
 
     nixos =
       { user, ... }:

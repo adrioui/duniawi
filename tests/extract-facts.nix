@@ -22,19 +22,21 @@ in
     hostName = darwin.networking.hostName;
     primaryUser = darwin.system.primaryUser;
     systemStateVersion = darwin.system.stateVersion;
-    homeStateVersion = darwin.home-manager.users.adrioui.home.stateVersion;
+    homeStateVersion = darwin.home-manager.users.adrifadilah.home.stateVersion;
     user = {
-      name = "adrioui";
-      home = darwin.users.users.adrioui.home;
-      shell = shellName darwin.users.users.adrioui;
+      name = "adrifadilah";
+      home = darwin.users.users.adrifadilah.home;
+      shell = shellName darwin.users.users.adrifadilah;
     };
     trustedUsers = darwin.nix.settings.trusted-users;
-    sessionPath = darwin.home-manager.users.adrioui.home.sessionPath;
-    homeFiles = lib.sort builtins.lessThan (lib.attrNames darwin.home-manager.users.adrioui.home.file);
+    sessionPath = darwin.home-manager.users.adrifadilah.home.sessionPath;
+    homeFiles = lib.sort builtins.lessThan (
+      lib.attrNames darwin.home-manager.users.adrifadilah.home.file
+    );
     casks = caskNames darwin;
     packages = {
       system = names darwin.environment.systemPackages;
-      home = names darwin.home-manager.users.adrioui.home.packages;
+      home = names darwin.home-manager.users.adrifadilah.home.packages;
     };
     services = {
       tailscale = darwin.services.tailscale.enable;

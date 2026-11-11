@@ -34,12 +34,12 @@
       "./.zprofile"
       "./.zshenv"
       "./.zshrc"
-      "/Users/adrioui/.cache/.keep"
-      "/Users/adrioui/.config/direnv/lib/hm-nix-direnv.sh"
-      "/Users/adrioui/.config/starship.toml"
-      "/Users/adrioui/.gnupg/gpg-agent.conf"
-      "/Users/adrioui/.gnupg/gpg.conf"
-      "/Users/adrioui/.local/state/.keep"
+      "/Users/adrifadilah/.cache/.keep"
+      "/Users/adrifadilah/.config/direnv/lib/hm-nix-direnv.sh"
+      "/Users/adrifadilah/.config/starship.toml"
+      "/Users/adrifadilah/.gnupg/gpg-agent.conf"
+      "/Users/adrifadilah/.gnupg/gpg.conf"
+      "/Users/adrifadilah/.local/state/.keep"
       "Applications/Home Manager Apps"
       "Documents/Max 9/Packages/nn_tilde"
       "Library/Fonts/.home-manager-fonts-version"
@@ -145,7 +145,7 @@
         "zsh"
       ];
     };
-    primaryUser = "adrioui";
+    primaryUser = "adrifadilah";
     services = {
       netbird = true;
       tailscale = true;
@@ -158,11 +158,11 @@
     systemStateVersion = 6;
     trustedUsers = [
       "root"
-      "adrioui"
+      "adrifadilah"
     ];
     user = {
-      home = "/Users/adrioui";
-      name = "adrioui";
+      home = "/Users/adrifadilah";
+      name = "adrifadilah";
       shell = "zsh";
     };
   };

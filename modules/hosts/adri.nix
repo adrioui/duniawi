@@ -1,6 +1,6 @@
 { den, ... }:
 {
-  den.hosts.aarch64-darwin.adri.users.adrioui = { };
+  den.hosts.aarch64-darwin.adri.users.adrifadilah = { };
 
   den.aspects.adri = {
     includes = [

@@ -40,7 +40,7 @@ in
         "ibis.cachix.org-1:tKNWCdKmBXJFK1JE/SnA41z7U7XPFOnB7Nw0vLKXaLA="
       ];
 
-      trusted-users = [ "adrioui" ];
+      trusted-users = [ "adrifadilah" ];
     };
 
     nixos.nix.settings = {
