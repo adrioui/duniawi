@@ -37,21 +37,26 @@
           )
         ];
 
-        nixos = {
-          system.stateVersion = "26.05";
+        nixos =
+          { pkgs, ... }:
+          {
+            system.stateVersion = "26.05";
 
-          home-manager = {
-            useGlobalPkgs = true;
-            useUserPackages = true;
+            home-manager = {
+              useGlobalPkgs = true;
+              useUserPackages = true;
+            };
+
+            virtualisation.podman = {
+              enable = true;
+              dockerCompat = true;
+            };
+
+            # `pasta` (passt) gives each worktree an isolated network namespace.
+            environment.systemPackages = [ pkgs.passt ];
+
+            programs.nix-ld.enable = true;
           };
-
-          virtualisation.podman = {
-            enable = true;
-            dockerCompat = true;
-          };
-
-          programs.nix-ld.enable = true;
-        };
       };
     };
   };

@@ -6,33 +6,35 @@
   ripgrep,
   wrapBuddy ? null,
 }:
-
 let
-  version = "2.2.6";
-
-  platformMap = {
-    x86_64-linux = "linux-x64";
-    aarch64-linux = "linux-arm64";
-    aarch64-darwin = "darwin-arm64";
-  };
+  platforms = import ./platforms.nix;
+  version = "2.3.2";
 
   platform =
-    platformMap.${stdenv.hostPlatform.system}
+    {
+      x86_64-linux = {
+        slug = "linux-x64";
+        hash = "sha256-hFRo41qlorV0lFoLlmdeZMYE9Sec7ZqnJFBo2MC29rs=";
+      };
+      aarch64-linux = {
+        slug = "linux-arm64";
+        hash = "sha256-kak3Ep79ro64wMUBiuUz+fNRF/Jv/ZpNH3pfnaHmkwY=";
+      };
+      aarch64-darwin = {
+        slug = "darwin-arm64";
+        hash = "sha256-gp+RF5pvQID1KNOmdWuH0umVPev7CgaKWb9HPS11Nak=";
+      };
+    }
+    .${stdenv.hostPlatform.system}
       or (throw "Unsupported OpenCode 2 platform: ${stdenv.hostPlatform.system}");
-
-  hashes = {
-    x86_64-linux = "sha256-381p8dURrhDtYmdotB2EuBAMxKpkzstp2ji6einTNVE=";
-    aarch64-linux = "sha256-IjUuIAYw7GGkimW59cK2JzKK5QAmWNgcBn9nxftomJg=";
-    aarch64-darwin = "sha256-YT67dN2O/3Z7udRCo3tAxNmUa6J/FTiYUGihuWeBN6M=";
-  };
 in
 stdenv.mkDerivation {
   pname = "opencode2";
   inherit version;
 
   src = fetchurl {
-    url = "https://registry.npmjs.org/@opencode/cli-${platform}/-/cli-${platform}-${version}.tgz";
-    hash = hashes.${stdenv.hostPlatform.system};
+    url = "https://registry.npmjs.org/@opencode/cli-${platform.slug}/-/cli-${platform.slug}-${version}.tgz";
+    inherit (platform) hash;
   };
 
   sourceRoot = "package";
@@ -64,10 +66,6 @@ stdenv.mkDerivation {
     license = lib.licenses.mit;
     sourceProvenance = with lib.sourceTypes; [ binaryNativeCode ];
     mainProgram = "opencode2";
-    platforms = [
-      "aarch64-darwin"
-      "aarch64-linux"
-      "x86_64-linux"
-    ];
+    platforms = platforms.darwinAndLinuxAll;
   };
 }
