@@ -4,6 +4,18 @@
   lib,
   ...
 }:
+let
+  mkIdentityInt =
+    description:
+    (lib.mkOption {
+      type = lib.types.nullOr lib.types.int;
+      default = null;
+      inherit description;
+    })
+    // {
+      identity = false;
+    };
+in
 {
   imports = [
     inputs.den.flakeModule
@@ -18,26 +30,18 @@
         includes = [
           den.batteries.define-user
           (den.batteries.user-shell "zsh")
+          den.aspects.dev
+          den.aspects.security
+          den.aspects.shell
+          den.batteries.host-aspects
         ];
 
         imports = [
           {
-            options.uid =
-              (lib.mkOption {
-                type = lib.types.int;
-                description = "User id at the host-local account.";
-              })
-              // {
-                identity = false;
-              };
-            options.gid =
-              (lib.mkOption {
-                type = lib.types.int;
-                description = "Primary group id at the host-local account.";
-              })
-              // {
-                identity = false;
-              };
+            options = {
+              uid = mkIdentityInt "User id at the host-local account.";
+              gid = mkIdentityInt "Primary group id at the host-local account.";
+            };
           }
         ];
       };
@@ -45,23 +49,28 @@
       host.includes = [
         den.batteries.primary-user
         den.batteries.hostname
+        den.aspects.base
       ];
 
       aspect.imports = [
-        ({ lib, ... }: {
-          options = lib.genAttrs [ "os" "nixos" "darwin" "homeManager" ] (
-            name:
-            lib.mkOption {
-              type = lib.types.deferredModule;
-              default = { };
-              description = "Class content for ${name}.";
-            }
-          );
-        })
+        (
+          { lib, ... }:
+          {
+            options = lib.genAttrs [ "os" "nixos" "darwin" "homeManager" "user" ] (
+              name:
+              lib.mkOption {
+                type = lib.types.deferredModule;
+                default = { };
+                description = "Class content for ${name}.";
+              }
+            );
+          }
+        )
       ];
     };
 
     default.includes = [
+      den.batteries.inputs'
       (den.batteries.unfree [
         "amp-cli"
         "rave-isis-model"

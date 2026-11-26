@@ -1,4 +1,4 @@
-{ inputs, ... }:
+_:
 let
   mkUint32 = value: {
     _type = "gvariant";
@@ -93,10 +93,10 @@ in
       };
 
     homeManager =
-      { pkgs, ... }:
+      { inputs', pkgs, ... }:
       {
         home.packages = [
-          inputs.helium.packages.${pkgs.stdenv.hostPlatform.system}.default
+          inputs'.helium.packages.default
           pkgs.ffmpeg
           pkgs.qbittorrent
           pkgs.slack

@@ -1,4 +1,9 @@
-{ den, inputs, ... }:
+{
+  den,
+  inputs,
+  lib,
+  ...
+}:
 {
   den = {
     hosts.x86_64-linux.t14 = {
@@ -18,11 +23,18 @@
 
       t14 = {
         includes = [
-          den.aspects.base
           den.aspects.network
           den.aspects.desktop
           den.aspects.herdr
           den.aspects.t14Hardware
+          (
+            { host, ... }:
+            {
+              nixos.users.groups = lib.mapAttrs (_: u: { inherit (u) gid; }) (
+                lib.filterAttrs (_: u: u.gid != null) host.users
+              );
+            }
+          )
         ];
 
         nixos = {
@@ -31,8 +43,14 @@
           home-manager = {
             useGlobalPkgs = true;
             useUserPackages = true;
-            backupFileExtension = "hm-backup";
           };
+
+          virtualisation.podman = {
+            enable = true;
+            dockerCompat = true;
+          };
+
+          programs.nix-ld.enable = true;
         };
       };
     };
