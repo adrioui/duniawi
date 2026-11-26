@@ -1,6 +1,9 @@
-[allowlist]
-description = "Sanitized historical evidence; no production secret."
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Amp mode identifiers (not API keys)"
 paths = [
-  '''evidence/raw/vm-test.log''',
-  '''evidence/migration/fixture.log''',
+  '''pkgs/amp-official-modes/index\.ts''',
+  '''pkgs/amp-official-modes/validate-astra\.mjs''',
 ]
