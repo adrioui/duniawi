@@ -76,6 +76,7 @@ in
           };
 
           systemPackages = with pkgs; [
+            chromium
             dconf-editor
             file
             git
