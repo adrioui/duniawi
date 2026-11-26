@@ -52,6 +52,8 @@
               dockerCompat = true;
             };
 
+            systemd.sockets.podman.enable = lib.mkForce false;
+
             # `pasta` (passt) gives each worktree an isolated network namespace.
             environment.systemPackages = [ pkgs.passt ];
 

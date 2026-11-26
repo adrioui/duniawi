@@ -9,7 +9,6 @@ _: {
         group = user.userName;
         description = "Adri Fadilah";
         extraGroups = [
-          "podman"
           "video"
           "render"
         ];

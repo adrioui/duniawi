@@ -1,15 +1,6 @@
-{ inputs, ... }:
+{ inputs, lib, ... }:
 {
   den.aspects.base = {
-    includes = [
-      (
-        { host, ... }:
-        {
-          os.nix.settings.trusted-users = builtins.attrNames host.users;
-        }
-      )
-    ];
-
     os = {
       nix = {
         channel.enable = false;
@@ -20,6 +11,7 @@
           ];
           show-trace = true;
           log-lines = 50;
+          trusted-users = lib.mkForce [ "root" ];
           extra-substituters = [ "https://pi.cachix.org" ];
           extra-trusted-public-keys = [
             "pi.cachix.org-1:lGeoGJaZ5ZDabuRzkcD5EBTNnDM4HJ1vqeOxlWk1Flk="
@@ -39,6 +31,7 @@
     };
 
     darwin.nix.settings = {
+      sandbox = "relaxed";
       extra-substituters = [ "https://ibis.cachix.org" ];
       extra-trusted-public-keys = [
         "ibis.cachix.org-1:tKNWCdKmBXJFK1JE/SnA41z7U7XPFOnB7Nw0vLKXaLA="
