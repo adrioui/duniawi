@@ -1,6 +1,15 @@
 { lib, ... }:
 {
   den.aspects.network = {
+    includes = [
+      (
+        { host, ... }:
+        {
+          nixos.services.openssh.settings.AllowUsers = builtins.attrNames host.users;
+        }
+      )
+    ];
+
     os =
       { pkgs, ... }:
       {
@@ -54,6 +63,12 @@
         openssh = {
           enable = true;
           openFirewall = false;
+          settings = {
+            PasswordAuthentication = false;
+            KbdInteractiveAuthentication = false;
+            PermitRootLogin = "no";
+            MaxAuthTries = 3;
+          };
         };
 
         tailscale = {
@@ -63,7 +78,7 @@
         };
       };
 
-      networking.firewall.trustedInterfaces = [ "tailscale0" ];
+      networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 22 ];
     };
 
     homeManager =
