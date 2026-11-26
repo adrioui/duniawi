@@ -136,10 +136,11 @@ in
             monospace-font-name = "Hack 10";
           };
           "org/gnome/desktop/session" = {
-            idle-delay = mkUint32 0;
+            idle-delay = mkUint32 300;
           };
           "org/gnome/desktop/screensaver" = {
-            idle-activation-enabled = false;
+            idle-activation-enabled = true;
+            lock-enabled = true;
           };
           "org/gnome/desktop/wm/preferences" = {
             button-layout = "appmenu:minimize,maximize,close";
