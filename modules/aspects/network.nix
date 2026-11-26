@@ -1,6 +1,20 @@
 { lib, ... }:
 {
   den.aspects.network = {
+    os =
+      { pkgs, ... }:
+      {
+        services.tailscale.enable = true;
+
+        environment.systemPackages = [
+          (pkgs.writeShellScriptBin "kerja" ''
+            exec ${lib.getExe pkgs.netbird} up \
+              --management-url https://netbird.bangunindo.io:33073 \
+              --admin-url https://netbird.bangunindo.io:443 "$@"
+          '')
+        ];
+      };
+
     darwin =
       { pkgs, ... }:
       let
@@ -15,8 +29,6 @@
       in
       {
         environment.systemPackages = [ pkgs.netbird ];
-
-        services.tailscale.enable = true;
 
         launchd.daemons.netbird = {
           serviceConfig = {
@@ -36,14 +48,58 @@
       };
 
     nixos = _: {
-      services.tailscale = {
-        enable = true;
-        useRoutingFeatures = "client";
-        openFirewall = true;
-        extraSetFlags = [ "--ssh" ];
+      services = {
+        netbird.enable = true;
+
+        openssh = {
+          enable = true;
+          openFirewall = false;
+        };
+
+        tailscale = {
+          useRoutingFeatures = "client";
+          openFirewall = true;
+          extraSetFlags = [ "--ssh" ];
+        };
       };
 
       networking.firewall.trustedInterfaces = [ "tailscale0" ];
     };
+
+    homeManager =
+      { pkgs, ... }:
+      {
+        programs.ssh = {
+          enable = true;
+          enableDefaultConfig = false;
+          settings = {
+            "kerja btj-bliv-dev" = {
+              HostName = "dev.vm.bliv.id";
+              User = "adri.fadilah";
+              Port = 22;
+              IdentityFile =
+                if pkgs.stdenv.hostPlatform.isDarwin then
+                  "/Users/adrifadilah/Works/Bangunindo/BLIV/.ssh/id_ed25519/id_ed25519"
+                else
+                  "~/.ssh/bliv/id_ed25519";
+              IdentitiesOnly = true;
+            };
+          }
+          // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
+            t14 = {
+              HostName = "100.95.191.7";
+              User = "adrioui";
+            };
+          }
+          // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+            "github.com" = {
+              HostName = "github.com";
+              User = "git";
+              IdentityFile = "~/.ssh/bliv/id_ed25519";
+              IdentitiesOnly = true;
+            };
+          };
+        };
+      };
   };
 }
