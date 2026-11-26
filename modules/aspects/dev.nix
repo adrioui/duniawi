@@ -2,12 +2,15 @@
 {
   den.aspects.dev.homeManager =
     { inputs', pkgs, ... }:
+    let
+      browse = pkgs.callPackage ../../pkgs/browse.nix { };
+    in
     {
       home = {
         packages =
           with pkgs;
           [
-            (pkgs.callPackage ../../pkgs/browse.nix { })
+            browse
             (pkgs.callPackage ../../pkgs/opencode2.nix { })
             inputs'.pi.packages.coding-agent
             inputs'.bend.packages.default
@@ -56,14 +59,20 @@
           before = [ ];
           data = ''
             mcp_file="$HOME/.pi/agent/mcp.json"
-            mkdir -p "$(dirname "$mcp_file")"
+            mcp_dir="$(dirname "$mcp_file")"
+            mkdir -p "$mcp_dir"
+            tmp="$(mktemp "$mcp_dir/.mcp.json.XXXXXX")"
+            trap 'rm -f "$tmp"' EXIT
             if [ -f "$mcp_file" ]; then
-              tmp="$(mktemp)"
-              ${lib.getExe pkgs.jq} '.mcpServers.browse = { command: "browse", args: ["mcp"] }' "$mcp_file" > "$tmp"
-              mv "$tmp" "$mcp_file"
+              ${lib.getExe pkgs.jq} --arg cmd "${lib.getExe browse}" \
+                '.mcpServers.browse = { command: $cmd, args: ["mcp"] }' "$mcp_file" > "$tmp"
             else
-              printf '%s\n' '{"mcpServers":{"browse":{"command":"browse","args":["mcp"]}}}' | ${lib.getExe pkgs.jq} '.' > "$mcp_file"
+              ${lib.getExe pkgs.jq} -n --arg cmd "${lib.getExe browse}" \
+                '{ mcpServers: { browse: { command: $cmd, args: ["mcp"] } } }' > "$tmp"
             fi
+            chmod 600 "$tmp"
+            mv "$tmp" "$mcp_file"
+            trap - EXIT
           '';
         };
 
@@ -95,10 +104,9 @@
 
       services.gpg-agent = {
         enable = true;
-        defaultCacheTtl = 34560000;
-        maxCacheTtl = 34560000;
+        defaultCacheTtl = 1800;
+        maxCacheTtl = 7200;
         pinentry.package = pkgs.pinentry-curses;
-        extraConfig = "allow-preset-passphrase";
       };
     };
 }
