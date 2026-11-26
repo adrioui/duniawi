@@ -29,7 +29,23 @@ in
       shell = shellName darwin.users.users.adrifadilah;
     };
     trustedUsers = darwin.nix.settings.trusted-users;
+    nixSandbox = darwin.nix.settings.sandbox;
     substituters = lib.sort builtins.lessThan darwin.nix.settings.extra-substituters;
+    firewall = {
+      inherit (darwin.networking.applicationFirewall)
+        enable
+        enableStealthMode
+        allowSigned
+        allowSignedApp
+        ;
+    };
+    gpgAgent = {
+      inherit (darwin.home-manager.users.adrifadilah.services.gpg-agent)
+        defaultCacheTtl
+        maxCacheTtl
+        extraConfig
+        ;
+    };
     sessionPath = darwin.home-manager.users.adrifadilah.home.sessionPath;
     sshHosts = lib.sort builtins.lessThan (
       lib.attrNames darwin.home-manager.users.adrifadilah.programs.ssh.settings
@@ -82,8 +98,32 @@ in
     };
     firewall = {
       trustedInterfaces = lib.sort builtins.lessThan nixos.networking.firewall.trustedInterfaces;
+      tailscaleAllowedTCPPorts = nixos.networking.firewall.interfaces.tailscale0.allowedTCPPorts;
       tailscaleOpenFirewall = nixos.services.tailscale.openFirewall;
       tailscaleExtraSetFlags = nixos.services.tailscale.extraSetFlags;
+    };
+    openssh = {
+      passwordAuthentication = nixos.services.openssh.settings.PasswordAuthentication;
+      kbdInteractiveAuthentication = nixos.services.openssh.settings.KbdInteractiveAuthentication;
+      permitRootLogin = nixos.services.openssh.settings.PermitRootLogin;
+      maxAuthTries = nixos.services.openssh.settings.MaxAuthTries;
+      allowUsers = nixos.services.openssh.settings.AllowUsers;
+    };
+    podmanRootSocket = nixos.systemd.sockets.podman.enable;
+    gpgAgent = {
+      inherit (nixos.home-manager.users.adrioui.services.gpg-agent)
+        defaultCacheTtl
+        maxCacheTtl
+        extraConfig
+        ;
+    };
+    screenLock = {
+      idleDelay =
+        nixos.home-manager.users.adrioui.dconf.settings."org/gnome/desktop/session".idle-delay.value;
+      idleActivationEnabled =
+        nixos.home-manager.users.adrioui.dconf.settings."org/gnome/desktop/screensaver".idle-activation-enabled;
+      lockEnabled =
+        nixos.home-manager.users.adrioui.dconf.settings."org/gnome/desktop/screensaver".lock-enabled;
     };
     packages = {
       system = names nixos.environment.systemPackages;

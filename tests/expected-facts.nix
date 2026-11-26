@@ -29,6 +29,17 @@
       "zed"
       "zen"
     ];
+    firewall = {
+      allowSigned = true;
+      allowSignedApp = true;
+      enable = true;
+      enableStealthMode = true;
+    };
+    gpgAgent = {
+      defaultCacheTtl = 1800;
+      extraConfig = "";
+      maxCacheTtl = 7200;
+    };
     homeFiles = [
       "./.zprofile"
       "./.zshenv"
@@ -46,6 +57,7 @@
     ];
     homeStateVersion = "23.11";
     hostName = "adri";
+    nixSandbox = "relaxed";
     packages = {
       home = [
         "ShellCheck"
@@ -167,7 +179,6 @@
     systemStateVersion = 6;
     trustedUsers = [
       "root"
-      "adrifadilah"
     ];
     user = {
       home = "/Users/adrifadilah";
@@ -243,14 +254,21 @@
       swapDevices = [ ];
     };
     firewall = {
+      tailscaleAllowedTCPPorts = [
+        22
+      ];
       tailscaleExtraSetFlags = [
         "--ssh"
       ];
       tailscaleOpenFirewall = true;
       trustedInterfaces = [
         "lo"
-        "tailscale0"
       ];
+    };
+    gpgAgent = {
+      defaultCacheTtl = 1800;
+      extraConfig = "";
+      maxCacheTtl = 7200;
     };
     homeFiles = [
       "./.zprofile"
@@ -280,6 +298,15 @@
     ];
     homeStateVersion = "26.05";
     hostName = "nixos";
+    openssh = {
+      allowUsers = [
+        "adrioui"
+      ];
+      kbdInteractiveAuthentication = false;
+      maxAuthTries = 3;
+      passwordAuthentication = false;
+      permitRootLogin = "no";
+    };
     packages = {
       home = [
         "ShellCheck"
@@ -556,6 +583,12 @@
         "zstd"
       ];
     };
+    podmanRootSocket = false;
+    screenLock = {
+      idleActivationEnabled = true;
+      idleDelay = 300;
+      lockEnabled = true;
+    };
     services = {
       firewall = true;
       fwupd = true;
@@ -585,12 +618,10 @@
     systemStateVersion = "26.05";
     trustedUsers = [
       "root"
-      "adrioui"
     ];
     user = {
       extraGroups = [
         "networkmanager"
-        "podman"
         "render"
         "video"
         "wheel"

@@ -139,7 +139,7 @@ in
     {
       checks = {
         nixfmt = pkgs.runCommand "nixfmt-check" { src = srcForChecks; } ''
-          ${pkgs.nixfmt}/bin/nixfmt --check $(find "$src" -name '*.nix' -type f)
+          find "$src" -name '*.nix' -type f -exec ${pkgs.nixfmt}/bin/nixfmt --check {} +
           touch "$out"
         '';
 
