@@ -29,7 +29,11 @@ in
       shell = shellName darwin.users.users.adrifadilah;
     };
     trustedUsers = darwin.nix.settings.trusted-users;
+    substituters = lib.sort builtins.lessThan darwin.nix.settings.extra-substituters;
     sessionPath = darwin.home-manager.users.adrifadilah.home.sessionPath;
+    sshHosts = lib.sort builtins.lessThan (
+      lib.attrNames darwin.home-manager.users.adrifadilah.programs.ssh.settings
+    );
     homeFiles = lib.sort builtins.lessThan (
       lib.attrNames darwin.home-manager.users.adrifadilah.home.file
     );
@@ -59,8 +63,28 @@ in
       extraGroups = lib.sort builtins.lessThan nixos.users.users.adrioui.extraGroups;
     };
     trustedUsers = nixos.nix.settings.trusted-users;
+    substituters = lib.sort builtins.lessThan nixos.nix.settings.extra-substituters;
     sessionPath = nixos.home-manager.users.adrioui.home.sessionPath;
+    sshHosts = lib.sort builtins.lessThan (
+      lib.attrNames nixos.home-manager.users.adrioui.programs.ssh.settings
+    );
     homeFiles = lib.sort builtins.lessThan (lib.attrNames nixos.home-manager.users.adrioui.home.file);
+    boot = {
+      rootDevice = nixos.fileSystems."/".device;
+      rootFsType = nixos.fileSystems."/".fsType;
+      espDevice = nixos.fileSystems."/boot".device;
+      espFsType = nixos.fileSystems."/boot".fsType;
+      espOptions = nixos.fileSystems."/boot".options;
+      inherit (nixos) swapDevices;
+      initrdAvailableKernelModules = nixos.boot.initrd.availableKernelModules;
+      initrdKernelModules = nixos.boot.initrd.kernelModules;
+      intelUpdateMicrocode = nixos.hardware.cpu.intel.updateMicrocode;
+    };
+    firewall = {
+      trustedInterfaces = lib.sort builtins.lessThan nixos.networking.firewall.trustedInterfaces;
+      tailscaleOpenFirewall = nixos.services.tailscale.openFirewall;
+      tailscaleExtraSetFlags = nixos.services.tailscale.extraSetFlags;
+    };
     packages = {
       system = names nixos.environment.systemPackages;
       home = names nixos.home-manager.users.adrioui.home.packages;
@@ -69,6 +93,11 @@ in
       tailscale = [
         "services"
         "tailscale"
+        "enable"
+      ];
+      netbird = [
+        "services"
+        "netbird"
         "enable"
       ];
       podman = [

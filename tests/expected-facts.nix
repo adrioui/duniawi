@@ -18,7 +18,6 @@
       "ghostty"
       "obs"
       "obsidian"
-      "orbstack"
       "plugdata"
       "protonvpn"
       "raycast"
@@ -34,6 +33,7 @@
       "./.zprofile"
       "./.zshenv"
       "./.zshrc"
+      ".ssh/config"
       "/Users/adrifadilah/.cache/.keep"
       "/Users/adrifadilah/.config/direnv/lib/hm-nix-direnv.sh"
       "/Users/adrifadilah/.config/starship.toml"
@@ -50,9 +50,9 @@
       home = [
         "ShellCheck"
         "age"
-        "amp-cli"
         "bat"
         "bend"
+        "browse"
         "btop"
         "bun"
         "coreutils"
@@ -114,7 +114,6 @@
         "vim"
         "yq"
         "yt-dlp"
-        "zellij"
         "zoxide"
         "zsh"
         "zulu-ca-jdk"
@@ -133,6 +132,7 @@
         "helium"
         "herdr-app"
         "herdr-core"
+        "kerja"
         "kitty"
         "netbird-client"
         "nix"
@@ -155,6 +155,14 @@
       "$HOME/.npm-global/bin"
       "$HOME/.local/bin"
     ];
+    sshHosts = [
+      "kerja btj-bliv-dev"
+      "t14"
+    ];
+    substituters = [
+      "https://ibis.cachix.org"
+      "https://pi.cachix.org"
+    ];
     system = "aarch64-darwin";
     systemStateVersion = 6;
     trustedUsers = [
@@ -176,10 +184,79 @@
     "x86_64-linux"
   ];
   t14 = {
+    boot = {
+      espDevice = "/dev/disk/by-uuid/44D0-3F20";
+      espFsType = "vfat";
+      espOptions = [
+        "fmask=0077"
+        "dmask=0077"
+      ];
+      initrdAvailableKernelModules = [
+        "ahci"
+        "ata_piix"
+        "atkbd"
+        "autofs"
+        "efivarfs"
+        "ehci_hcd"
+        "ehci_pci"
+        "ext2"
+        "ext4"
+        "hid_apple"
+        "hid_cherry"
+        "hid_corsair"
+        "hid_generic"
+        "hid_lenovo"
+        "hid_logitech_dj"
+        "hid_logitech_hidpp"
+        "hid_microsoft"
+        "hid_roccat"
+        "i8042"
+        "mmc_block"
+        "nvme"
+        "ohci_hcd"
+        "ohci_pci"
+        "pata_marvell"
+        "pcips2"
+        "sata_nv"
+        "sata_sis"
+        "sata_uli"
+        "sata_via"
+        "sd_mod"
+        "sdhci_pci"
+        "sr_mod"
+        "thunderbolt"
+        "tpm-crb"
+        "tpm-tis"
+        "uhci_hcd"
+        "usb_storage"
+        "usbhid"
+        "xhci_hcd"
+        "xhci_pci"
+      ];
+      initrdKernelModules = [
+        "dm_mod"
+        "i915"
+      ];
+      intelUpdateMicrocode = true;
+      rootDevice = "/dev/disk/by-uuid/768a42bb-a1ff-4fae-8020-8e6bffd89a4e";
+      rootFsType = "ext4";
+      swapDevices = [ ];
+    };
+    firewall = {
+      tailscaleExtraSetFlags = [
+        "--ssh"
+      ];
+      tailscaleOpenFirewall = true;
+      trustedInterfaces = [
+        "lo"
+        "tailscale0"
+      ];
+    };
     homeFiles = [
       "./.zprofile"
       "./.zshenv"
       "./.zshrc"
+      ".ssh/config"
       "/home/adrioui/.cache/.keep"
       "/home/adrioui/.config/dconf/.keep"
       "/home/adrioui/.config/direnv/lib/hm-nix-direnv.sh"
@@ -209,9 +286,9 @@
         "adwaita-fonts"
         "adwaita-icon-theme"
         "age"
-        "amp-cli"
         "bat"
         "bend"
+        "browse"
         "btop"
         "bun"
         "coreutils"
@@ -284,7 +361,7 @@
         "vim"
         "yq"
         "yt-dlp"
-        "zellij"
+        "zed-editor"
         "zoxide"
         "zsh"
       ];
@@ -303,6 +380,7 @@
         "bluez"
         "bolt"
         "bzip2"
+        "chromium"
         "colord"
         "coreutils-full"
         "cpio"
@@ -383,6 +461,7 @@
         "iptables"
         "iputils"
         "kbd"
+        "kerja"
         "kexec-tools"
         "kmod"
         "ld-library-path"
@@ -401,6 +480,7 @@
         "nano"
         "nautilus"
         "ncurses"
+        "netbird-client"
         "networkmanager"
         "nix"
         "nix-bash-completions"
@@ -423,6 +503,7 @@
         "openssh"
         "orca"
         "papers"
+        "passt"
         "patch"
         "pciutils"
         "perl"
@@ -480,7 +561,8 @@
       fwupd = true;
       gdm = true;
       gnome = true;
-      openssh = false;
+      netbird = true;
+      openssh = true;
       pipewire = true;
       podman = true;
       printing = true;
@@ -490,6 +572,14 @@
     sessionPath = [
       "$HOME/.npm-global/bin"
       "$HOME/.local/bin"
+    ];
+    sshHosts = [
+      "github.com"
+      "kerja btj-bliv-dev"
+    ];
+    substituters = [
+      "https://cache.numtide.com"
+      "https://pi.cachix.org"
     ];
     system = "x86_64-linux";
     systemStateVersion = "26.05";
