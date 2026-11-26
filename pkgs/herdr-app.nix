@@ -99,10 +99,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     downloadPage = "https://herdr.dev/download/";
     license = lib.licenses.asl20;
     mainProgram = "herdr-app";
-    platforms = [
-      "aarch64-darwin"
-      "x86_64-linux"
-    ];
+    platforms = (import ./platforms.nix).darwinAndLinux;
     sourceProvenance = with lib.sourceTypes; [ binaryNativeCode ];
   };
 })

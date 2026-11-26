@@ -2,19 +2,23 @@
 let
   puredataWithExternals =
     pkgs:
+    let
+      raveModels = pkgs.callPackage ../../pkgs/rave-models.nix { };
+      pdExternals = pkgs.callPackage ../../pkgs/pd-externals.nix { };
+      nnTilde = pkgs.callPackage ../../pkgs/nn-tilde.nix { };
+    in
     pkgs.callPackage ../../pkgs/puredata-with-externals.nix {
-      puredata = pkgs.callPackage ../../pkgs/puredata.nix { };
       plugins = [
-        (pkgs.callPackage ../../pkgs/pd-else-darwin.nix { })
-        (pkgs.callPackage ../../pkgs/pd-gem-darwin.nix { })
-        (pkgs.callPackage ../../pkgs/pd-zexy-darwin.nix { })
-        (pkgs.callPackage ../../pkgs/pd-flucoma-darwin.nix { })
+        pdExternals.pd-else
+        pdExternals.pd-gem
+        pdExternals.pd-zexy
+        pdExternals.pd-flucoma
         (pkgs.callPackage ../../pkgs/pdida.nix { })
-        (pkgs.callPackage ../../pkgs/nn-tilde.nix { })
-        (pkgs.callPackage ../../pkgs/rave-isis-model.nix { })
-        (pkgs.callPackage ../../pkgs/rave-percussion-model.nix { })
-        (pkgs.callPackage ../../pkgs/rave-water-model.nix { })
-        (pkgs.callPackage ../../pkgs/vschaos2-ordinario-1024-model.nix { })
+        nnTilde.pd
+        raveModels.isis
+        raveModels.percussion
+        raveModels.water
+        raveModels.vschaos2
       ];
     };
 in
@@ -97,16 +101,18 @@ in
 
     homeManager =
       { pkgs, ... }:
+      let
+        raveModels = pkgs.callPackage ../../pkgs/rave-models.nix { };
+        nnTilde = pkgs.callPackage ../../pkgs/nn-tilde.nix { };
+      in
       {
         home.packages = [ pkgs.yt-dlp ];
 
-        home.file."Documents/Max 9/Packages/nn_tilde".source =
-          pkgs.callPackage ../../pkgs/nn-tilde-max.nix
-            {
-              raveIsisModel = pkgs.callPackage ../../pkgs/rave-isis-model.nix { };
-              ravePercussionModel = pkgs.callPackage ../../pkgs/rave-percussion-model.nix { };
-              vschaos2Model = pkgs.callPackage ../../pkgs/vschaos2-ordinario-1024-model.nix { };
-            };
+        home.file."Documents/Max 9/Packages/nn_tilde".source = nnTilde.max {
+          raveIsisModel = raveModels.isis;
+          ravePercussionModel = raveModels.percussion;
+          vschaos2Model = raveModels.vschaos2;
+        };
       };
   };
 }

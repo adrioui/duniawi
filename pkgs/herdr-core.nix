@@ -48,10 +48,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     homepage = "https://herdr.dev/core/";
     license = lib.licenses.asl20;
     mainProgram = "herdr-core";
-    platforms = [
-      "aarch64-darwin"
-      "x86_64-linux"
-    ];
+    platforms = (import ./platforms.nix).darwinAndLinux;
     sourceProvenance = with lib.sourceTypes; [ binaryNativeCode ];
   };
 })

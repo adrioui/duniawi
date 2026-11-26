@@ -4,11 +4,15 @@
   makeWrapper,
   plugins,
 }:
-
+let
+  patchedPuredata = puredata.overrideAttrs (old: {
+    NIX_CFLAGS_COMPILE = (old.NIX_CFLAGS_COMPILE or "") + " -Wno-error=unguarded-availability";
+  });
+in
 symlinkJoin {
-  name = "puredata-with-externals-${puredata.version}";
+  name = "puredata-with-externals-${patchedPuredata.version}";
 
-  paths = [ puredata ] ++ plugins;
+  paths = [ patchedPuredata ] ++ plugins;
 
   nativeBuildInputs = [ makeWrapper ];
 
