@@ -21,8 +21,18 @@
         initContent = lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ''
           # Drop an expired OpenCode key inherited from long-running processes.
           unset OPENCODE_API_KEY OPENCODE_GO_API_KEY
-          export HCNOTE_API_KEY="$(/usr/bin/security find-generic-password -ws hcnote 2>/dev/null || true)"
-          export COMMANDCODE_API_KEY="$(/usr/bin/security find-generic-password -s commandcode-api-key -w 2>/dev/null || true)"
+
+          hcnote() {
+            local key
+            key="$(/usr/bin/security find-generic-password -ws hcnote)" || return 1
+            HCNOTE_API_KEY="$key" command hcnote "$@"
+          }
+
+          commandcode() {
+            local key
+            key="$(/usr/bin/security find-generic-password -s commandcode-api-key -w)" || return 1
+            COMMANDCODE_API_KEY="$key" command commandcode "$@"
+          }
         '';
       };
 
