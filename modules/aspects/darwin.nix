@@ -75,7 +75,6 @@ in
             "ghostty"
             "obs"
             "obsidian"
-            "orbstack"
             "plugdata"
             "steam"
             "touchdesigner"

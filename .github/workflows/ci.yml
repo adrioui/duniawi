@@ -38,9 +38,7 @@ jobs:
       - name: Workflow lint
         run: nix develop -c actionlint .github/workflows/ci.yml
       - name: Secret scan
-        run: >-
-          nix develop -c gitleaks detect
-          --no-git --source . --config .gitleaks.toml --redact
+        run: nix develop -c gitleaks detect --no-git --source . --redact
       - name: Lockfile unchanged
         run: git diff --exit-code -- flake.lock
 

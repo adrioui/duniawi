@@ -7,7 +7,6 @@
         packages =
           with pkgs;
           [
-            (pkgs.callPackage ../../pkgs/amp-cli.nix { })
             (pkgs.callPackage ../../pkgs/browse.nix { })
             (pkgs.callPackage ../../pkgs/opencode2.nix { })
             inputs'.pi.packages.coding-agent
@@ -48,23 +47,9 @@
             tree
             uv
             vim
-            zellij
           ]
           ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [ pkgs.podman ]
           ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.zed-editor ];
-
-        activation.ampOfficialModes = {
-          after = [ "writeBoundary" ];
-          before = [ ];
-          data = ''
-            target="$HOME/.config/amp/plugins/official-modes"
-            source="${../../pkgs/amp-official-modes}"
-            rm -rf "$target"
-            mkdir -p "$target"
-            cp -R "$source"/. "$target"/
-            chmod -R u+w "$target"
-          '';
-        };
 
         activation.piBrowseMcp = {
           after = [ "writeBoundary" ];

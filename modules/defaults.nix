@@ -72,7 +72,6 @@ in
     default.includes = [
       den.batteries.inputs'
       (den.batteries.unfree [
-        "amp-cli"
         "rave-isis-model"
         "rave-percussion-model"
         "rave-water-model"

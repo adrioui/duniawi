@@ -1,9 +1,0 @@
-[extend]
-useDefault = true
-
-[[allowlists]]
-description = "Amp mode identifiers (not API keys)"
-paths = [
-  '''pkgs/amp-official-modes/index\.ts''',
-  '''pkgs/amp-official-modes/validate-astra\.mjs''',
-]
