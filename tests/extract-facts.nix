@@ -122,8 +122,6 @@ in
         nixos.home-manager.users.adrioui.dconf.settings."org/gnome/desktop/session".idle-delay.value;
       idleActivationEnabled =
         nixos.home-manager.users.adrioui.dconf.settings."org/gnome/desktop/screensaver".idle-activation-enabled;
-      lockEnabled =
-        nixos.home-manager.users.adrioui.dconf.settings."org/gnome/desktop/screensaver".lock-enabled;
     };
     packages = {
       system = names nixos.environment.systemPackages;

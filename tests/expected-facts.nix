@@ -585,9 +585,8 @@
     };
     podmanRootSocket = false;
     screenLock = {
-      idleActivationEnabled = true;
-      idleDelay = 300;
-      lockEnabled = true;
+      idleActivationEnabled = false;
+      idleDelay = 0;
     };
     services = {
       firewall = true;
