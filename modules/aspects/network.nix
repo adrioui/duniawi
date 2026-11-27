@@ -26,23 +26,17 @@
 
     darwin =
       { pkgs, ... }:
-      let
-        netbirdService = pkgs.writeShellApplication {
-          name = "netbird-service";
-          text = ''
-            /bin/wait4path /nix/store
-            /bin/mkdir -p /var/run/netbird
-            exec ${lib.getExe pkgs.netbird} service run
-          '';
-        };
-      in
       {
         environment.systemPackages = [ pkgs.netbird ];
 
         launchd.daemons.netbird = {
           serviceConfig = {
             Label = "io.netbird.client";
-            ProgramArguments = [ (lib.getExe netbirdService) ];
+            ProgramArguments = [
+              "/bin/sh"
+              "-c"
+              "/bin/wait4path /nix/store && /bin/mkdir -p /var/run/netbird /var/log/netbird && /bin/rm -f /var/run/netbird/sock && exec ${lib.getExe pkgs.netbird} service run"
+            ];
             RunAtLoad = true;
             KeepAlive = true;
             StandardOutPath = "/var/log/netbird/client.log";

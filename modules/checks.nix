@@ -179,6 +179,15 @@ let
       t14BootUuidsPreserved =
         nixos.fileSystems."/".device == "/dev/disk/by-uuid/768a42bb-a1ff-4fae-8020-8e6bffd89a4e"
         && nixos.fileSystems."/boot".device == "/dev/disk/by-uuid/44D0-3F20";
+      adriNetbirdBootSafe =
+        let
+          args = darwin.launchd.daemons.netbird.serviceConfig.ProgramArguments;
+        in
+        builtins.length args == 3
+        && builtins.elemAt args 0 == "/bin/sh"
+        && builtins.elemAt args 1 == "-c"
+        && lib.hasInfix "/bin/wait4path /nix/store" (builtins.elemAt args 2)
+        && lib.hasInfix "/bin/mkdir -p /var/run/netbird" (builtins.elemAt args 2);
       noBannedTools =
         !(hasAnyBanned (pkgNames darwin.environment.systemPackages))
         && !(hasAnyBanned (pkgNames adriHm.home.packages))
