@@ -118,10 +118,78 @@ let
       adriConfined = !builtins.any (lib.hasInfix "adrioui") adriPaths;
       t14Confined = !builtins.any (lib.hasInfix "adrifadilah") t14Paths;
     };
+
+  # Independent evaluated security & policy invariants (cannot be silenced by editing expected-facts.nix).
+  securityPolicyChecks =
+    let
+      darwin = inputs.self.darwinConfigurations.adri.config;
+      nixos = inputs.self.nixosConfigurations.t14.config;
+      adriHm = darwin.home-manager.users.adrifadilah;
+      t14Hm = nixos.home-manager.users.adrioui;
+      pkgNames = ps: map lib.getName ps;
+      banned = [
+        "amp-cli"
+        "zellij"
+        "orbstack"
+      ];
+      hasAnyBanned = xs: builtins.any (b: builtins.elem b xs) banned;
+      gpgBounded =
+        g:
+        g.defaultCacheTtl <= 3600
+        && g.maxCacheTtl <= 7200
+        && !(lib.hasInfix "allow-preset-passphrase" g.extraConfig);
+      mcpStorePinned =
+        hm:
+        let
+          d = hm.home.activation.piBrowseMcp.data;
+        in
+        lib.hasInfix "/nix/store/" d && !(lib.hasInfix ''command: "browse"'' d);
+    in
+    {
+      adriTrustedUsersRootOnly = darwin.nix.settings.trusted-users == [ "root" ];
+      t14TrustedUsersRootOnly = nixos.nix.settings.trusted-users == [ "root" ];
+      adriSandboxEnabled = darwin.nix.settings.sandbox != false;
+      t14SandboxEnabled = nixos.nix.settings.sandbox == true;
+      adriFirewallEnabled =
+        darwin.networking.applicationFirewall.enable == true
+        && darwin.networking.applicationFirewall.enableStealthMode == true
+        && darwin.networking.applicationFirewall.allowSigned == true
+        && darwin.networking.applicationFirewall.allowSignedApp == true;
+      t14FirewallEnabled = nixos.networking.firewall.enable == true;
+      t14TailscaleNotBlanketTrusted =
+        !(builtins.elem "tailscale0" nixos.networking.firewall.trustedInterfaces);
+      t14TailscaleOnlySshPort = nixos.networking.firewall.interfaces.tailscale0.allowedTCPPorts == [ 22 ];
+      t14SshdHardened =
+        nixos.services.openssh.settings.PasswordAuthentication == false
+        && nixos.services.openssh.settings.KbdInteractiveAuthentication == false
+        && nixos.services.openssh.settings.PermitRootLogin == "no"
+        && nixos.services.openssh.settings.MaxAuthTries <= 3
+        &&
+          nixos.services.openssh.settings.AllowUsers == builtins.attrNames den.hosts.x86_64-linux.t14.users;
+      t14PodmanRootlessOnly =
+        nixos.systemd.sockets.podman.enable == false
+        && !(builtins.elem "podman" nixos.users.users.adrioui.extraGroups);
+      adriGpgBounded = gpgBounded adriHm.services.gpg-agent;
+      t14GpgBounded = gpgBounded t14Hm.services.gpg-agent;
+      adriBrowseMcpStorePinned = mcpStorePinned adriHm;
+      t14BrowseMcpStorePinned = mcpStorePinned t14Hm;
+      t14IdleLockZero =
+        t14Hm.dconf.settings."org/gnome/desktop/session".idle-delay.value == 0
+        && t14Hm.dconf.settings."org/gnome/desktop/screensaver".idle-activation-enabled == false;
+      t14BootUuidsPreserved =
+        nixos.fileSystems."/".device == "/dev/disk/by-uuid/768a42bb-a1ff-4fae-8020-8e6bffd89a4e"
+        && nixos.fileSystems."/boot".device == "/dev/disk/by-uuid/44D0-3F20";
+      noBannedTools =
+        !(hasAnyBanned (pkgNames darwin.environment.systemPackages))
+        && !(hasAnyBanned (pkgNames adriHm.home.packages))
+        && !(hasAnyBanned (map (c: c.name) darwin.homebrew.casks))
+        && !(hasAnyBanned (pkgNames nixos.environment.systemPackages))
+        && !(hasAnyBanned (pkgNames t14Hm.home.packages));
+    };
 in
 {
   perSystem =
-    { pkgs, ... }:
+    { inputs', pkgs, ... }:
     let
       actual = import ../tests/extract-facts.nix {
         inherit (pkgs) lib;
@@ -135,6 +203,9 @@ in
       actualFile = pkgs.writeText "actual-facts.json" (builtins.toJSON actual);
       graphFile = pkgs.writeText "den-graph.json" (builtins.toJSON denGraphChecks);
       graphFailures = lib.filterAttrs (_: ok: !ok) denGraphChecks;
+      securityFile = pkgs.writeText "security-policy.json" (builtins.toJSON securityPolicyChecks);
+      securityFailures = lib.filterAttrs (_: ok: !ok) securityPolicyChecks;
+      bendPkg = inputs'.bend.packages.default;
     in
     {
       checks = {
@@ -166,17 +237,73 @@ in
           ''}
           touch "$out"
         '';
+
+        security-lint = pkgs.runCommand "security-lint" { src = srcForChecks; } ''
+          set -euo pipefail
+          cat ${securityFile}
+          ${lib.optionalString (securityFailures != { }) ''
+            echo "FAILED security-policy invariants: ${builtins.toJSON securityFailures}" >&2
+            exit 1
+          ''}
+
+          rg="${pkgs.ripgrep}/bin/rg"
+
+          # Forbid deprecated/non-idiomatic Den surfaces and legacy multi-nixpkgs shims.
+          if "$rg" -n 'den\.ctx\b|den\.stages\b|den\.lib\.per(Host|User|Home)\b|extraSpecialArgs|nixpkgs-stable|nixpkgs-cli|sops-nix' "$src/modules" -g '!checks.nix'; then
+            echo "FAILED: forbidden deprecated Den or legacy Nix surface found in modules/" >&2
+            exit 1
+          fi
+
+          # Enforce den.batteries.inputs' instead of manual hostPlatform.system indexing on flake inputs.
+          if "$rg" -n 'inputs\.[a-zA-Z0-9_-]+\.packages\.\$\{pkgs\.stdenv\.hostPlatform\.system\}' "$src/modules"; then
+            echo "FAILED: use inputs' (den.batteries.inputs') instead of inputs.<name>.packages.<system>" >&2
+            exit 1
+          fi
+
+          # Forbid ambient secret exports in shell aspect.
+          if "$rg" -n 'export [A-Z0-9_]*(API_KEY|TOKEN|SECRET)=' "$src/modules/aspects/shell.nix"; then
+            echo "FAILED: ambient secret export in modules/aspects/shell.nix" >&2
+            exit 1
+          fi
+
+          # Forbid removed tools from sneaking back into modules/ or pkgs/.
+          if "$rg" -n '\b(amp-cli|ampOfficialModes|zellij|orbstack)\b' "$src/modules" "$src/pkgs" -g '!checks.nix'; then
+            echo "FAILED: banned tool reference found" >&2
+            exit 1
+          fi
+
+          # Secret scan over tracked flake source.
+          ${pkgs.gitleaks}/bin/gitleaks detect --no-git --source "$src" --redact
+
+          touch "$out"
+        '';
+
+        bend-proofs = pkgs.runCommand "bend-proofs-check" { src = srcForChecks; } ''
+          set -euo pipefail
+          work="$TMPDIR/bend"
+          mkdir -p "$work"
+          cp "$src/model.bend" "$src/LAWS.bend" "$src/PROOF.bend" "$work/"
+          out_log="$(HOME="$TMPDIR" ${bendPkg}/bin/bend --check-only "$work/PROOF.bend" 2>&1)"
+          printf '%s\n' "$out_log"
+          printf '%s\n' "$out_log" | grep -q "ALL PROOFS CHECK"
+          touch "$out"
+        '';
       };
 
       devShells.default = pkgs.mkShell {
         packages = [
-          pkgs.actionlint
+          bendPkg
           pkgs.deadnix
           pkgs.flake-checker
           pkgs.gitleaks
           pkgs.nixfmt-tree
+          pkgs.ripgrep
           pkgs.statix
         ];
+
+        shellHook = ''
+          git config core.hooksPath .githooks 2>/dev/null || true
+        '';
       };
 
       formatter = pkgs.nixfmt-tree;

@@ -1,0 +1,5 @@
+#!/usr/bin/env sh
+set -eu
+
+bend PROOF.bend
+nix flake check --no-write-lock-file --no-update-lock-file

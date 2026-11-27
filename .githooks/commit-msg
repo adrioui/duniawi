@@ -1,0 +1,15 @@
+#!/usr/bin/env sh
+set -eu
+
+msg="$(sed '/^#/d' "$1")"
+line_count="$(printf '%s\n' "$msg" | grep -c '[^[:space:]]' || true)"
+if [ "$line_count" -ne 1 ]; then
+  echo "commit-msg: subject line only (no commit body/description)" >&2
+  exit 1
+fi
+
+first_line="$(printf '%s\n' "$msg" | head -n 1)"
+if ! printf '%s\n' "$first_line" | grep -Eq '^(feat|fix|refactor|chore|test|docs|style|perf|build|ci)(\([a-z0-9._-]+\))?!?: .+'; then
+  echo "commit-msg: must follow Conventional Commits (<type>(<scope>): <subject>)" >&2
+  exit 1
+fi
