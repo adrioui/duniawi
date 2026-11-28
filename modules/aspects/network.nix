@@ -46,7 +46,6 @@
 
         homebrew.casks = [
           "protonvpn"
-          "cloudflare-warp"
         ];
       };
 

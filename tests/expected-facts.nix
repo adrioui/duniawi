@@ -8,7 +8,6 @@
   adri = {
     casks = [
       "anydesk"
-      "cloudflare-warp"
       "codex"
       "cycling74-max"
       "dbeaver-community"
