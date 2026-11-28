@@ -82,6 +82,7 @@ in
             git
             gnome-tweaks
             htop
+            libsecret
             lsof
             pciutils
             unzip

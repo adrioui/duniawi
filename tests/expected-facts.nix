@@ -495,6 +495,7 @@
         "less"
         "libcap"
         "libressl"
+        "libsecret"
         "linux-pam"
         "localsearch"
         "loupe"
