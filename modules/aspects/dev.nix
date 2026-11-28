@@ -50,9 +50,9 @@
             tree
             uv
             vim
+            zed-editor
           ]
-          ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [ pkgs.podman ]
-          ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.zed-editor ];
+          ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [ pkgs.podman ];
 
         activation.piBrowseMcp = {
           after = [ "writeBoundary" ];

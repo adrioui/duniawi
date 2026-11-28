@@ -26,7 +26,6 @@
       "typora"
       "warp"
       "yoink"
-      "zed"
       "zen"
     ];
     firewall = {
@@ -126,6 +125,7 @@
         "vim"
         "yq"
         "yt-dlp"
+        "zed-editor"
         "zoxide"
         "zsh"
         "zulu-ca-jdk"

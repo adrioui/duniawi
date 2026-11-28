@@ -89,7 +89,6 @@ in
             "warp"
             "yoink"
             "zen"
-            "zed"
             "raycast"
             "codex"
           ];
