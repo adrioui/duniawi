@@ -50,30 +50,50 @@
         ];
       };
 
-    nixos = _: {
-      services = {
-        netbird.enable = true;
+    nixos =
+      { pkgs, ... }:
+      {
+        services = {
+          netbird.enable = true;
 
-        openssh = {
-          enable = true;
-          openFirewall = false;
-          settings = {
-            PasswordAuthentication = false;
-            KbdInteractiveAuthentication = false;
-            PermitRootLogin = "no";
-            MaxAuthTries = 3;
+          openssh = {
+            enable = true;
+            openFirewall = false;
+            settings = {
+              PasswordAuthentication = false;
+              KbdInteractiveAuthentication = false;
+              PermitRootLogin = "no";
+              MaxAuthTries = 3;
+            };
+          };
+
+          tailscale = {
+            useRoutingFeatures = "client";
+            openFirewall = true;
+            extraSetFlags = [ "--ssh" ];
           };
         };
 
-        tailscale = {
-          useRoutingFeatures = "client";
-          openFirewall = true;
-          extraSetFlags = [ "--ssh" ];
+        networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 22 ];
+
+        systemd.services.tailscale-up = {
+          description = "Ensure Tailscale stays up";
+          after = [
+            "network-online.target"
+            "tailscaled.service"
+          ];
+          wants = [
+            "network-online.target"
+            "tailscaled.service"
+          ];
+          wantedBy = [ "multi-user.target" ];
+          serviceConfig = {
+            Type = "oneshot";
+            RemainAfterExit = true;
+            ExecStart = "${lib.getExe pkgs.tailscale} up --ssh --timeout=30s";
+          };
         };
       };
-
-      networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 22 ];
-    };
 
     homeManager =
       { pkgs, ... }:
